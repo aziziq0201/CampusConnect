@@ -21,7 +21,7 @@ CREATE TABLE opportunities (
     FOREIGN KEY (posted_by) REFERENCES users(id)
 );
 
-CREATE TABLE application (
+CREATE TABLE applications (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     opportunity_id INT NOT NULL,

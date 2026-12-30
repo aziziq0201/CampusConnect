@@ -38,4 +38,17 @@ public class ApplicationController {
             return ResponseEntity.status(409).body("Already applied");
         }
     }
+    @GetMapping("/my-applications")
+    public ResponseEntity<?> mine(HttpSession session) {
+        Object userId = session.getAttribute("userId");
+        if (userId == null) {
+            return ResponseEntity.status(401).body("Please log in");
+        }
+        return ResponseEntity.ok(jdbc.queryForList(
+                "SELECT a.id, o.title, o.company, a.status, "
+                + "DATE_FORMAT(a.applied_on, '%Y-%m-%d') AS applied_on "
+                + "FROM applications a JOIN opportunities o ON o.id = a.opportunity_id "
+                + "WHERE a.user_id = ?",
+                userId));
+    }
 }

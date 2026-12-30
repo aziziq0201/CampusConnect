@@ -25,14 +25,14 @@ public class LoginController {
             return ResponseEntity.badRequest().body("Invalid details");
         }
         var rows = jdbc.queryForList(
-                "SELECT id, password_hash FROM users WHERE email = ?", c.email());
+                "SELECT id, password_hash, role FROM users WHERE email = ?", c.email());
         if (rows.isEmpty() || !encoder.matches(c.password(), (String) rows.get(0).get("password_hash"))) {
             return ResponseEntity.status(401).body("Wrong email or password");
         }
         request.getSession();
         request.changeSessionId(); // new ID after login, for safety
         request.getSession().setAttribute("userId", rows.get(0).get("id"));
-        return ResponseEntity.ok("Login successful");
+        return ResponseEntity.ok((String) rows.get(0).get("role"));
     }
 
     @GetMapping("/me")

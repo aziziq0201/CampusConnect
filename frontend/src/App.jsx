@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import Openings from './Openings.jsx'
 import MyApplications from './MyApplications.jsx'
+import AdminPost from './AdminPost.jsx'
 
 export default function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
-  const [loggedIn, setLoggedIn] = useState(false)
+  const [role, setRole] = useState('')
   const [page, setPage] = useState('openings')
 
   async function handleLogin(e) {
@@ -16,11 +17,14 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
     })
-    setMessage(await res.text())
-    if (res.ok) setLoggedIn(true)
+    const text = await res.text()
+    if (res.ok && (text === 'admin' || text === 'student')) setRole(text)
+    else setMessage(res.ok ? 'Restart the backend and try again' : text)
   }
 
-  if (loggedIn) {
+  if (role === 'admin') return <AdminPost />
+
+  if (role === 'student') {
     return (
       <div>
         <button onClick={() => setPage('openings')}>Openings</button>

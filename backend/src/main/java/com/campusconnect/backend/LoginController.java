@@ -1,5 +1,8 @@
 package com.campusconnect.backend;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -16,16 +19,28 @@ public class LoginController {
 
     record Credentials(String email, String password) {}
 
-    @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody Credentials c) {
+        @PostMapping("/login")
+    public ResponseEntity<String> login(@RequestBody Credentials c, HttpServletRequest request) {
         if (c.email() == null || c.password() == null || c.password().length() > 64) {
             return ResponseEntity.badRequest().body("Invalid details");
         }
-        var hashes = jdbc.queryForList(
-                "SELECT password_hash FROM users WHERE email = ?", String.class, c.email());
-        if (hashes.isEmpty() || !encoder.matches(c.password(), hashes.get(0))) {
+        var rows = jdbc.queryForList(
+                "SELECT id, password_hash FROM users WHERE email = ?", c.email());
+        if (rows.isEmpty() || !encoder.matches(c.password(), (String) rows.get(0).get("password_hash"))) {
             return ResponseEntity.status(401).body("Wrong email or password");
         }
+        request.getSession();
+        request.changeSessionId(); // new ID after login, for safety
+        request.getSession().setAttribute("userId", rows.get(0).get("id"));
         return ResponseEntity.ok("Login successful");
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<String> me(HttpSession session) {
+        Object userId = session.getAttribute("userId");
+        if (userId == null) {
+            return ResponseEntity.status(401).body("Please log in");
+        }
+        return ResponseEntity.ok("Logged in as user " + userId);
     }
 }

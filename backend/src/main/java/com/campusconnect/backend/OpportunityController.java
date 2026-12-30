@@ -35,4 +35,16 @@ public class OpportunityController {
                 o.title(), o.company(), o.description(), o.location(), o.stipend(), o.lastDate(), userId);
         return ResponseEntity.status(201).body("Opening posted");
     }
+    @GetMapping("/opportunities")
+    public ResponseEntity<?> list(@RequestParam(defaultValue = "") String q, HttpSession session) {
+        if (session.getAttribute("userId") == null) {
+            return ResponseEntity.status(401).body("Please log in");
+        }
+        String like = "%" + q + "%";
+        return ResponseEntity.ok(jdbc.queryForList(
+                "SELECT id, title, company, location, stipend, DATE_FORMAT(last_date, '%Y-%m-%d') AS last_date FROM opportunities "
+                + "WHERE last_date >= CURRENT_DATE AND (title LIKE ? OR company LIKE ? OR location LIKE ?) "
+                + "ORDER BY last_date",
+                like, like, like));
+    }
 }

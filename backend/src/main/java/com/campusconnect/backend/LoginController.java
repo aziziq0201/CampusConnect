@@ -19,7 +19,7 @@ public class LoginController {
 
     record Credentials(String email, String password) {}
 
-        @PostMapping("/login")
+    @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody Credentials c, HttpServletRequest request) {
         if (c.email() == null || c.password() == null || c.password().length() > 64) {
             return ResponseEntity.badRequest().body("Invalid details");
@@ -42,5 +42,10 @@ public class LoginController {
             return ResponseEntity.status(401).body("Please log in");
         }
         return ResponseEntity.ok("Logged in as user " + userId);
+    }
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(HttpSession session) {
+        session.invalidate();
+        return ResponseEntity.ok("Logged out");
     }
 }

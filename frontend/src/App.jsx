@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import Openings from './Openings.jsx'
+import MyApplications from './MyApplications.jsx'
 
 export default function App() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [loggedIn, setLoggedIn] = useState(false)
+  const [page, setPage] = useState('openings')
 
   async function handleLogin(e) {
     e.preventDefault()
@@ -15,12 +17,18 @@ export default function App() {
       body: JSON.stringify({ email, password }),
     })
     setMessage(await res.text())
-    if (res.ok) {
-      setLoggedIn(true)
-    }
+    if (res.ok) setLoggedIn(true)
   }
 
-    if (loggedIn) return <Openings />
+  if (loggedIn) {
+    return (
+      <div>
+        <button onClick={() => setPage('openings')}>Openings</button>
+        <button onClick={() => setPage('applications')}>My applications</button>
+        {page === 'openings' ? <Openings /> : <MyApplications />}
+      </div>
+    )
+  }
 
   return (
     <form onSubmit={handleLogin}>

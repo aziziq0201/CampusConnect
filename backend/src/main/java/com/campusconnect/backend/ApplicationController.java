@@ -50,5 +50,35 @@ public class ApplicationController {
                 + "FROM applications a JOIN opportunities o ON o.id = a.opportunity_id "
                 + "WHERE a.user_id = ?",
                 userId));
+    }    private boolean isAdmin(HttpSession session) {
+        Object userId = session.getAttribute("userId");
+        return userId != null && "admin".equals(jdbc.queryForObject(
+                "SELECT role FROM users WHERE id = ?", String.class, userId));
+    }
+
+    @GetMapping("/opportunities/{id}/applications")
+    public ResponseEntity<?> applicants(@PathVariable int id, HttpSession session) {
+        if (!isAdmin(session)) {
+            return ResponseEntity.status(403).body("Admins only");
+        }
+        return ResponseEntity.ok(jdbc.queryForList(
+                "SELECT a.id, u.name, u.email, a.status FROM applications a "
+                + "JOIN users u ON u.id = a.user_id WHERE a.opportunity_id = ?", id));
+    }
+
+    @PutMapping("/applications/{id}/status")
+    public ResponseEntity<String> updateStatus(@PathVariable int id,
+            @RequestParam String status, HttpSession session) {
+        if (!isAdmin(session)) {
+            return ResponseEntity.status(403).body("Admins only");
+        }
+        if (!java.util.Set.of("Applied", "Shortlisted", "Selected", "Rejected").contains(status)) {
+            return ResponseEntity.badRequest().body("Invalid status");
+        }
+        int rows = jdbc.update("UPDATE applications SET status = ? WHERE id = ?", status, id);
+        if (rows == 0) {
+            return ResponseEntity.status(404).body("Application not found");
+        }
+        return ResponseEntity.ok("Status updated");
     }
 }

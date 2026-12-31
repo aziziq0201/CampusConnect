@@ -18,17 +18,36 @@ export default function App() {
       body: JSON.stringify({ email, password }),
     })
     const text = await res.text()
-    if (res.ok && (text === 'admin' || text === 'student')) setRole(text)
-    else setMessage(res.ok ? 'Restart the backend and try again' : text)
+    if (res.ok) {
+      setRole(text)
+      setPassword('')
+      setMessage('')
+    } else {
+      setMessage(res.status === 401 ? text : 'Something went wrong')
+    }
   }
 
-  if (role === 'admin') return <AdminPost />
+  async function logout() {
+    await fetch('/api/logout', { method: 'POST' })
+    setRole('')
+    setPage('openings')
+  }
+
+  if (role === 'admin') {
+    return (
+      <div>
+        <button onClick={logout}>Logout</button>
+        <AdminPost />
+      </div>
+    )
+  }
 
   if (role === 'student') {
     return (
       <div>
         <button onClick={() => setPage('openings')}>Openings</button>
         <button onClick={() => setPage('applications')}>My applications</button>
+        <button onClick={logout}>Logout</button>
         {page === 'openings' ? <Openings /> : <MyApplications />}
       </div>
     )
